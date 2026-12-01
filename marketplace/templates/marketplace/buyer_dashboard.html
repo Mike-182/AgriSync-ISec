@@ -1,0 +1,473 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSync — Buyer Procurement Workspace</title>
+    <style>
+        :root {
+            --bg: #e8efe9;
+            --surface: #f6faf7;
+            --surface-2: #edf4ef;
+            --border: #cfe0d4;
+            --green: #16a34a;
+            --green-dark: #15803d;
+            --sky: #0284c7;
+            --amber: #d97706;
+            --text: #14241b;
+            --muted: #4b6355;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body {
+            background:
+                radial-gradient(circle at top right, rgba(34, 197, 94, 0.10), transparent 45%),
+                linear-gradient(180deg, #e5ede7 0%, #dce7df 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(246, 250, 247, 0.90);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+        }
+        .logo { font-size: 22px; font-weight: 800; color: #0f291a; }
+        .logo span { color: var(--green); }
+        .nav-right { display: flex; align-items: center; gap: 14px; }
+
+        .status-pill {
+            background: rgba(22, 163, 74, 0.12);
+            color: var(--green-dark);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(22, 163, 74, 0.28);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+
+        .avatar-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(22, 163, 74, 0.14);
+            color: var(--green-dark);
+            border: 1px solid rgba(22, 163, 74, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .avatar-btn:hover {
+            background: rgba(22, 163, 74, 0.24);
+            border-color: var(--green);
+        }
+
+        main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+
+        .alert-list {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .alert-error {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .banner {
+            background: linear-gradient(125deg, #dff1e4 0%, #e7f5eb 60%, #edf6ee 100%);
+            border: 1px solid #b7dac2;
+            border-radius: 14px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .banner h1 { font-size: 22px; color: #0f291a; margin-bottom: 4px; }
+        .banner p { font-size: 14px; color: #365342; }
+        .portal-tag {
+            background: rgba(246, 250, 247, 0.85);
+            border: 1px solid #b7dac2;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #143623;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--green);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(15, 41, 26, 0.04);
+        }
+        .kpi.supply { border-top-color: #0d9488; }
+        .kpi.pending { border-top-color: var(--sky); }
+        .kpi small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .kpi strong { font-size: 26px; color: var(--text); display: block; }
+        .kpi span { font-size: 12px; color: var(--green-dark); margin-top: 6px; display: block; font-weight: 500; }
+        .kpi.pending span { color: var(--sky); }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(15, 41, 26, 0.04);
+        }
+        .card:last-child { margin-bottom: 0; }
+        .card h2 { font-size: 18px; color: #0f291a; margin-bottom: 4px; }
+        .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 13px; color: #243b2e; margin-bottom: 6px; font-weight: 600; }
+        .field input {
+            width: 100%;
+            padding: 11px 13px;
+            background: var(--surface-2);
+            border: 1px solid #bfd4c5;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+        }
+        .field input::placeholder { color: #718a7b; }
+        .field input:focus { outline: none; border-color: var(--green); background: #f9fcfa; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--green);
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary:hover { background: var(--green-dark); }
+
+        .btn-buy {
+            padding: 7px 14px;
+            background: var(--green);
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-buy:hover { background: var(--green-dark); }
+
+        .btn-receipt {
+            display: inline-block;
+            padding: 6px 11px;
+            background: rgba(22, 163, 74, 0.12);
+            color: var(--green-dark);
+            border: 1px solid rgba(22, 163, 74, 0.32);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .btn-receipt:hover { background: rgba(22, 163, 74, 0.22); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+        th { color: #365342; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .empty-row { text-align: center; color: var(--muted); padding: 26px; }
+
+        .badge-scanning { background: rgba(2, 132, 199, 0.12); color: var(--sky); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-pending { background: rgba(217, 119, 6, 0.14); color: var(--amber); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-matched { background: rgba(22, 163, 74, 0.14); color: var(--green-dark); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 35, 22, 0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .backdrop.show { display: flex; }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            width: 420px;
+            padding: 28px;
+            border-radius: 14px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .modal-top h2 { font-size: 18px; color: #0f291a; }
+        .close { background: none; border: none; font-size: 24px; color: var(--muted); cursor: pointer; }
+        .modal-footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .btn-out { padding: 10px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); text-align: center; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .btn-del { padding: 10px; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+
+        @media (max-width: 900px) {
+            .kpi-row { grid-template-columns: 1fr; }
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Agri<span>Sync</span></div>
+        <div class="nav-right">
+            <div class="status-pill"><span class="dot"></span> Verified Buyer</div>
+            <button class="avatar-btn" id="openProfile" title="Buyer Profile" aria-label="Buyer Profile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+        <div class="alert-list">
+            {% for message in messages %}
+            <div class="alert-error">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="banner">
+            <div>
+                <h1>Habari, {{ buyer.company_name|default:buyer.full_name }}</h1>
+                <p>Post demand requests, order verified farm supply, and download purchase receipts.</p>
+            </div>
+            <div class="portal-tag">Procurement Portal</div>
+        </section>
+
+        <section class="kpi-row">
+            <div class="kpi">
+                <small>My Orders</small>
+                <strong>{{ active_orders_count|default:"0" }}</strong>
+                <span>Orders placed</span>
+            </div>
+            <div class="kpi supply">
+                <small>Available Market Lots</small>
+                <strong>{{ available_supplies|length }} Lots</strong>
+                <span>Active harvests on market</span>
+            </div>
+            <div class="kpi pending">
+                <small>Open Demand Requests</small>
+                <strong>{{ pending_requests_count|default:"0" }}</strong>
+                <span>Matching with farmers</span>
+            </div>
+        </section>
+
+        <section class="workspace-grid">
+            <div class="card">
+                <h2>Post Produce Demand</h2>
+                <p class="sub">Share what stock your business needs.</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="post_demand">
+                    <div class="field">
+                        <label>Crop / Produce</label>
+                        <input type="text" name="produce_name" placeholder="e.g., Grade 1 Irish Potatoes (50kg)" required>
+                    </div>
+                    <div class="field">
+                        <label>Quantity Needed</label>
+                        <input type="number" name="quantity" placeholder="e.g., 20" required>
+                    </div>
+                    <div class="field">
+                        <label>Target Unit Price (KES)</label>
+                        <input type="number" name="target_price" placeholder="e.g., 2500" required>
+                    </div>
+                    <div class="field">
+                        <label>Delivery Location</label>
+                        <input type="text" name="location" placeholder="e.g., Wakulima Market, Nairobi" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Broadcast Demand</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Available Farm Supply</h2>
+                <p class="sub">Active harvests posted by farmers across the marketplace.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produce</th>
+                            <th>Farmer</th>
+                            <th>Stock</th>
+                            <th>Price</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in available_supplies %}
+                        <tr>
+                            <td><strong>{{ item.crop_name }}</strong></td>
+                            <td>{{ item.farmer.full_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>KES {{ item.unit_price }}</td>
+                            <td>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="buy_produce">
+                                    <input type="hidden" name="listing_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn-buy">Buy</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-row">No active farm supply listings available right now.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>My Demand Requests & Orders</h2>
+            <p class="sub">Track active requests and download receipts once the farmer marks the purchase complete.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Produce</th>
+                        <th>Quantity</th>
+                        <th>Amount / Target</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in buyer_orders %}
+                    <tr>
+                        <td><strong>{{ row.request_id }}</strong></td>
+                        <td>{{ row.produce_name }}</td>
+                        <td>{{ row.quantity }} Units</td>
+                        <td>KES {{ row.target_price }}</td>
+                        <td>
+                            {% if row.status == 'Completed' or row.status == 'Matched' %}
+                                <span class="badge-matched">{{ row.status }}</span>
+                            {% elif row.status == 'Pending Farmer Confirmation' %}
+                                <span class="badge-pending">{{ row.status }}</span>
+                            {% else %}
+                                <span class="badge-scanning">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.receipt_url %}
+                                <a href="{{ row.receipt_url }}" class="btn-receipt" download>Download Receipt</a>
+                            {% else %}
+                                <span style="color: var(--muted); font-size: 12px;">Awaiting completion</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-row">No demand requests or orders yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div class="backdrop" id="profileModal">
+        <div class="modal">
+            <div class="modal-top">
+                <h2>Edit Buyer Profile</h2>
+                <button class="close" id="closeProfile">&times;</button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+                <div class="field">
+                    <label>Business / Company Name</label>
+                    <input type="text" name="company_name" value="{{ buyer.company_name }}" required>
+                </div>
+                <div class="field">
+                    <label>Contact Person</label>
+                    <input type="text" name="contact_person" value="{{ buyer.full_name }}" required>
+                </div>
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" value="{{ buyer.phone }}" required>
+                </div>
+                <div class="field">
+                    <label>County</label>
+                    <input type="text" name="county" value="{{ buyer.county }}" required>
+                </div>
+                <button type="submit" class="btn-primary">Save Profile Changes</button>
+            </form>
+            <div class="modal-footer">
+                <a href="{% url 'logout' %}" class="btn-out">Log Out</a>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_profile">
+                    <button type="submit" class="btn-del" onclick="return confirm('Permanently delete your buyer profile?');">Delete Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('profileModal');
+        document.getElementById('openProfile').addEventListener('click', () => modal.classList.add('show'));
+        document.getElementById('closeProfile').addEventListener('click', () => modal.classList.remove('show'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('show');
+        });
+    </script>
+
+</body>
+</html>

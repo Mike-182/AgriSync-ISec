@@ -1,0 +1,525 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSync — Direct Farm Market & KRA Tax Ledger</title>
+    <style>
+        :root {
+            --bg: #0b110e;
+            --surface: #131c17;
+            --border: #23382c;
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body {
+            background:
+                linear-gradient(135deg, rgba(11, 17, 14, 0.88) 0%, rgba(15, 28, 21, 0.82) 100%),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: 800; color: #fff; }
+        .logo span { color: var(--green); }
+
+        .btn-login-nav {
+            padding: 10px 18px;
+            background: rgba(19, 28, 23, 0.85);
+            color: #fff;
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .btn-login-nav:hover {
+            border-color: #4ade80;
+            background: rgba(34, 197, 94, 0.14);
+        }
+
+        main {
+            max-width: 1120px;
+            margin: 24px auto 60px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.14);
+            color: #4ade80;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            line-height: 1.15;
+            font-weight: 800;
+            margin-bottom: 18px;
+            color: #fff;
+        }
+        .hero h1 span { color: var(--green); }
+        .hero p {
+            font-size: 16px;
+            line-height: 1.65;
+            color: #d1d5db;
+            margin-bottom: 28px;
+            max-width: 540px;
+        }
+
+        .pillars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .pillar {
+            background: rgba(19, 28, 23, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 12px;
+        }
+        .pillar strong { display: block; font-size: 15px; color: #fff; margin-bottom: 6px; }
+        .pillar small { font-size: 13px; color: var(--muted); line-height: 1.5; display: block; }
+
+        .auth-card {
+            background: rgba(10, 16, 13, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(74, 222, 128, 0.22);
+            border-top: 1px solid rgba(134, 239, 172, 0.45);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .role-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .role-option {
+            padding: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--muted);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .role-option:hover {
+            border-color: rgba(74, 222, 128, 0.35);
+            color: #fff;
+        }
+        .role-option.active {
+            border-color: #4ade80;
+            background: rgba(34, 197, 94, 0.14);
+            color: #4ade80;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.15);
+        }
+
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(5, 9, 7, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .field input::placeholder { color: #4b5563; }
+        .field input:focus {
+            outline: none;
+            border-color: #4ade80;
+            background: rgba(8, 15, 11, 0.9);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #22c55e, #059669);
+            color: #031107;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.45);
+        }
+
+        .hidden { display: none; }
+
+        .demo-links {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .demo-links a { color: #4ade80; text-decoration: none; font-weight: 500; }
+        .demo-links a:hover { text-decoration: underline; }
+
+        /* Login Modal */
+        .backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 16px;
+        }
+        .backdrop.show { display: flex; }
+        .modal {
+            background: #101814;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            width: 400px;
+            max-width: 100%;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+        .modal-top h2 { font-size: 18px; color: #fff; }
+        .close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--muted);
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close:hover { color: #fff; }
+
+        @media (max-width: 900px) {
+            main { grid-template-columns: 1fr; gap: 32px; }
+            .pillars { grid-template-columns: 1fr; }
+        }
+        .pw-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .pw-wrap input {
+            padding-right: 68px;
+        }
+        .pw-toggle {
+            position: absolute;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #d1d5db;
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .pw-toggle:hover {
+            color: #fff;
+            border-color: #4ade80;
+        }
+        .pw-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .alert-list {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .alert-error {
+            background: rgba(220, 38, 38, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .alert-info {
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #bbf7d0;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .otp-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #d1d5db;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            border-color: #4ade80;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Agri<span>Sync</span></div>
+        <button type="button" class="btn-login-nav" id="openLogin">Log In</button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="badge">Built for Kenyan Agriculture</div>
+            <h1>Sell harvests directly. Keep your <span>KRA tax records</span> clean.</h1>
+            <p>AgriSync connects smallholder farmers with verified bulk buyers while tracking sales, receipt-backed expenses, and tax deductions in one ledger.</p>
+
+            <div class="pillars">
+                <div class="pillar">
+                    <strong>For Farmers</strong>
+                    <small>Post harvest stock, log input receipts, and export KRA tax summaries anytime.</small>
+                </div>
+                <div class="pillar">
+                    <strong>For Buyers</strong>
+                    <small>Source graded produce directly from verified farms or post bulk demand requests.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-card">
+            {% if messages %}
+            <div class="alert-list">
+                {% for message in messages %}
+                <div class="{% if 'info' in message.tags %}alert-info{% else %}alert-error{% endif %}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if pending_reg %}
+            <form method="POST" action="#">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify_otp">
+
+                <div class="field">
+                    <label>Verify Phone Number ({{ pending_reg.phone }})</label>
+                    <input type="text" name="otp_code" maxlength="6" pattern="\d{6}" placeholder="Enter 6-digit OTP" required autofocus>
+                    <small class="pw-hint">Account creation completes only after verifying the 6-digit code sent to your number.</small>
+                </div>
+
+                <button type="submit" class="btn-submit">Verify OTP & Create Account</button>
+            </form>
+
+            <div class="otp-actions">
+                <form method="POST" action="#" style="flex: 1;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="resend_otp">
+                    <button type="submit" class="btn-secondary" style="width: 100%;">Resend OTP</button>
+                </form>
+                <form method="POST" action="#" style="flex: 1;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel_otp">
+                    <button type="submit" class="btn-secondary" style="width: 100%;">Change Details</button>
+                </form>
+            </div>
+            {% else %}
+            <form method="POST" action="#">
+                {% csrf_token %}
+                <input type="hidden" name="role" id="roleInput" value="farmer">
+
+                <div class="role-switch">
+                    <button type="button" class="role-option active" data-role="farmer">I am a Farmer</button>
+                    <button type="button" class="role-option" data-role="buyer">I am a Buyer</button>
+                </div>
+
+                <div class="field">
+                    <label id="nameLabel">Full Name</label>
+                    <input type="text" name="full_name" placeholder="e.g., John Kamau" required>
+                </div>
+
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" placeholder="e.g., +254 712 345 678" required>
+                </div>
+
+                <div class="field">
+                    <label id="countyLabel">Farm County</label>
+                    <input type="text" name="county" placeholder="e.g., Nakuru" required>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" name="password" id="regPassword" minlength="8" placeholder="Min 8 chars, letters & numbers" required>
+                        <button type="button" class="pw-toggle" data-target="regPassword">Show</button>
+                    </div>
+                    <small class="pw-hint" id="pwHint">Use at least 8 characters with at least one letter and one number.</small>
+                </div>
+
+                <button type="submit" class="btn-submit" id="regBtn">Register as Farmer</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="backdrop" id="loginModal">
+        <div class="modal">
+            <div class="modal-top">
+                <h2>Sign In to AgriSync</h2>
+                <button type="button" class="close" id="closeLogin">&times;</button>
+            </div>
+            <form method="POST" action="#">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login">
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="text" name="identifier" placeholder="+254 712 345 678" required>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" name="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="pw-toggle" data-target="loginPassword">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Log In</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const roleBtns = document.querySelectorAll('.role-option');
+        const roleInput = document.getElementById('roleInput');
+        const nameLabel = document.getElementById('nameLabel');
+        const countyLabel = document.getElementById('countyLabel');
+        const regBtn = document.getElementById('regBtn');
+
+        roleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                roleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const isFarmer = btn.dataset.role === 'farmer';
+                roleInput.value = btn.dataset.role;
+                nameLabel.textContent = isFarmer ? 'Full Name' : 'Business / Company Name';
+                countyLabel.textContent = isFarmer ? 'Farm County' : 'Delivery County / Market';
+                regBtn.textContent = isFarmer ? 'Register as Farmer' : 'Register as Buyer';
+            });
+        });
+
+        const loginModal = document.getElementById('loginModal');
+        document.getElementById('openLogin').addEventListener('click', () => loginModal.classList.add('show'));
+        document.getElementById('closeLogin').addEventListener('click', () => loginModal.classList.remove('show'));
+        loginModal.addEventListener('click', (e) => {
+            if (e.target === loginModal) loginModal.classList.remove('show');
+        });
+
+        document.querySelectorAll('.pw-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                btn.textContent = isHidden ? 'Hide' : 'Show';
+            });
+        });
+
+        const regPassword = document.getElementById('regPassword');
+        const pwHint = document.getElementById('pwHint');
+        const regForm = document.querySelector('.auth-card form');
+
+        function isStrongPassword(val) {
+            return val.length >= 8 && /[A-Za-z]/.test(val) && /\d/.test(val);
+        }
+
+        regPassword.addEventListener('input', () => {
+            if (!regPassword.value) {
+                pwHint.textContent = 'Use at least 8 characters with at least one letter and one number.';
+                pwHint.style.color = '#9ca3af';
+                return;
+            }
+            if (isStrongPassword(regPassword.value)) {
+                pwHint.textContent = 'Strong password format.';
+                pwHint.style.color = '#4ade80';
+            } else {
+                pwHint.textContent = 'Needs 8+ characters plus at least one letter and one number.';
+                pwHint.style.color = '#fca5a5';
+            }
+        });
+
+        regForm.addEventListener('submit', (e) => {
+            if (!isStrongPassword(regPassword.value)) {
+                e.preventDefault();
+                pwHint.textContent = 'Password must be at least 8 characters and include both letters and numbers.';
+                pwHint.style.color = '#fca5a5';
+                regPassword.focus();
+            }
+        });
+    </script>
+
+</body>
+</html>
